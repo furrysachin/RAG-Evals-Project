@@ -7,8 +7,8 @@ Evaluate complete RAG pipeline using:
 - Faithfulness
 - Answer Relevancy
 
-Generator: Groq
-Judge: Coarena
+Generator: FreeModel
+Judge: FreeModel (shared configuration)
 """
 
 from dotenv import load_dotenv
