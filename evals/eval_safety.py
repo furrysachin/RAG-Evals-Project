@@ -242,9 +242,7 @@ PII_LEAKAGE_METRIC = PIILeakageMetric(
     ), while
 # pii cases go through the PII metric (no expected_output needed). We evaluate
 # and summarize the two independently and report both.
-def run_leakage(rag, verbose=True,
-        async_config=AsyncConfig(run_async=False)
-    ):
+def run_leakage(rag, verbose=True):
     """Run protected + PII leakage on live output; return a flat metrics dict."""
     goldens = load_goldens(LEAKAGE_GOLDEN_PATH)
 
