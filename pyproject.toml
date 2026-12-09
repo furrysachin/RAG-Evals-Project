@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.scripts]
-rag-evals = "rag_evals:main"
+rag-evals = "evals.run_suite:main"
 
 [build-system]
 requires = ["uv_build>=0.12.19,<0.13.0"]
