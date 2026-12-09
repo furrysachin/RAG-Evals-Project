@@ -7,7 +7,7 @@ Generator evaluation:
 - Answer Relevancy
 
 Generator: src.generator.generate()
-Judge: FreeAIAPI (GPT-4o-mini)
+Judge: FreeModel (shared configuration)
 """
 
 from dotenv import load_dotenv
