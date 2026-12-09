@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from langsmith import Client
 
 from deepeval.test_case import LLMTestCase
+from evals.Judge import judge_llm
 from deepeval.metrics import (
     FaithfulnessMetric,
     AnswerRelevancyMetric,
@@ -13,7 +14,7 @@ from deepeval.metrics import (
 load_dotenv()
 
 PROJECT = "cx doubt solver"
-JUDGE_MODEL = "gpt-4o-mini"
+JUDGE_MODEL = judge_llm
 THRESHOLD = 0.7
 SAMPLE_RATE = 1          # ~30% of traffic — 3 metrics × several calls each = expensive
 POLL_SECONDS = 60
