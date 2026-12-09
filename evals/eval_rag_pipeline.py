@@ -34,7 +34,7 @@ load_dotenv()
 
 GOLDEN_PATH = "goldens/faithfulness_dataset.json"
 THRESHOLD = 0.7
-JUDGE_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+JUDGE_MODEL = judge_llm
 
 def run(rag):
 
