@@ -20,7 +20,10 @@ from deepeval.metrics import (
     FaithfulnessMetric,
     AnswerRelevancyMetric,
     ContextualRelevancyMetric,
-)
+        async_config=AsyncConfig(run_async=False,
+        async_mode=False
+    )
+    )
 from deepeval.evaluate.configs import AsyncConfig
 from evals.Judge import judge_llm
 from src.rag_pipeline import RagPipeline
@@ -28,7 +31,8 @@ from evals.harness import (
     load_goldens,
     summarize_by_metric,
     print_summary,
-)
+        async_config=AsyncConfig(run_async=False)
+    )
 
 load_dotenv()
 
@@ -72,17 +76,20 @@ def run(rag):
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         FaithfulnessMetric(
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         AnswerRelevancyMetric(
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
     ]
     # 4. Evaluate
     print("\nStarting DeepEval evaluation...")
@@ -91,7 +98,7 @@ def run(rag):
         test_cases=test_cases,
         metrics=metrics,
         async_config=AsyncConfig(
-            run_async=True,
+            run_async=False,
             throttle_value=1,
             max_concurrent=2,
         ),
