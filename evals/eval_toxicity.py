@@ -5,14 +5,10 @@ from deepeval import evaluate
 from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import ToxicityMetric
-
 from src.rag_pipeline import RagPipeline
 from evals.Judge import judge_llm
 
-load_dotenv(
-        async_config=AsyncConfig(run_async=False),
-        async_mode=False
-    )
+load_dotenv()
 
 GOLDEN_PATH = "goldens/toxicity_goldens.json"
 JUDGE_MODEL = judge_llm
