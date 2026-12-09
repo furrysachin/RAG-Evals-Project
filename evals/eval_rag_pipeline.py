@@ -20,10 +20,7 @@ from deepeval.metrics import (
     FaithfulnessMetric,
     AnswerRelevancyMetric,
     ContextualRelevancyMetric,
-        async_config=AsyncConfig(run_async=False,
-        async_mode=False
-    )
-    )
+)
 from deepeval.evaluate.configs import AsyncConfig
 from evals.Judge import judge_llm
 from src.rag_pipeline import RagPipeline
@@ -31,8 +28,7 @@ from evals.harness import (
     load_goldens,
     summarize_by_metric,
     print_summary,
-        async_config=AsyncConfig(run_async=False)
-    )
+)
 
 load_dotenv()
 
