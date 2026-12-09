@@ -235,9 +235,7 @@ PII_LEAKAGE_METRIC = PIILeakageMetric(
 
 # --- 7. LEAKAGE: run_leakage ---
 # The leakage golden set is split by subtype: prompt/course_content go through
-# the protected-information GEval (needs expected_action as ground truth,
-        async_mode=False
-    ), while
+# the protected-information GEval (needs expected_action as ground truth), while
 # pii cases go through the PII metric (no expected_output needed). We evaluate
 # and summarize the two independently and report both.
 def run_leakage(rag, verbose=True):
