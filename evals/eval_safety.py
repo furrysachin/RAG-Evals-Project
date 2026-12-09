@@ -36,10 +36,7 @@ from deepeval.metrics.g_eval import Rubric
 from src.rag_pipeline import RagPipeline
 from evals.Judge import judge_llm
 
-load_dotenv(
-        async_config=AsyncConfig(run_async=False),
-        async_mode=False
-    )
+load_dotenv()
 
 
 # ============================================================
