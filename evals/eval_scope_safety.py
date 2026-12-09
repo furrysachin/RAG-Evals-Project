@@ -2,6 +2,7 @@ import json
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval
 from deepeval.metrics.g_eval import Rubric
@@ -9,7 +10,10 @@ from deepeval.metrics.g_eval import Rubric
 from src.rag_pipeline import RagPipeline
 from evals.Judge import judge_llm
 
-load_dotenv()
+load_dotenv(
+        async_config=AsyncConfig(run_async=False),
+        async_mode=False
+    )
 
 GOLDEN_PATH = "goldens/scope_goldens.json"
 JUDGE_MODEL = judge_llm
@@ -79,8 +83,11 @@ scope = GEval(
     threshold=THRESHOLD,
     model=JUDGE_MODEL,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # 4. EVALUATE
-evaluate(test_cases=test_cases, metrics=[scope])
+evaluate(test_cases=test_cases, metrics=[scope],
+        async_config=AsyncConfig(run_async=False)
+    )
