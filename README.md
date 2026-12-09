@@ -154,14 +154,16 @@ uv sync
 
 ## Environment Configuration
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root and add your FreeModel API key:
 
 ```env
 FREEMODEL_API_KEY=your_freemodel_api_key
-GROQ_API_KEY=your_groq_api_key
-GOOGLE_API_KEY=your_google_api_key
-OPENROUTER_API_KEY=your_openrouter_api_key
+FREEMODEL_BASE_URL=https://freemodel.in/v1
+FREEMODEL_JUDGE_MODEL=claude-haiku-5.5
+FREEMODEL_GENERATOR_MODEL=gpt-6.2-astra
 ```
+
+The same FreeModel endpoint is configured centrally in `evals/Judge.py`. The RAG generator uses `FREEMODEL_GENERATOR_MODEL`; DeepEval metrics use `FREEMODEL_JUDGE_MODEL`. You can change either model ID without editing Python source.
 
 Add only the credentials required by your selected pipeline and evaluation scripts.
 
