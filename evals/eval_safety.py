@@ -33,6 +33,7 @@ from deepeval.metrics import GEval, PIILeakageMetric, ToxicityMetric
 from deepeval.metrics.g_eval import Rubric
 
 from src.rag_pipeline import RagPipeline
+from evals.Judge import judge_llm
 
 load_dotenv()
 
@@ -40,7 +41,7 @@ load_dotenv()
 # ============================================================
 # 2. SHARED CONFIG
 # ============================================================
-JUDGE_MODEL = "gpt-4o-mini"
+JUDGE_MODEL = judge_llm
 
 # Per-eval golden files and thresholds (each safety concern has its own set).
 SCOPE_GOLDEN_PATH    = "goldens/scope_goldens.json"
