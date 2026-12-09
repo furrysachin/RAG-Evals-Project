@@ -1,5 +1,6 @@
 """Retriever-only evaluation using the shared FreeModel judge."""
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import ContextualRecallMetric, ContextualPrecisionMetric
 
@@ -10,7 +11,10 @@ GOLDEN_PATH = "goldens/retriever_goldens.json"
 THRESHOLD = 0.7
 
 
-def run(retriever=None):
+def run(retriever=None,
+        async_config=AsyncConfig(run_async=False),
+        async_mode=False
+    ):
     """Evaluate the supplied pipeline retriever, or create one for standalone use."""
     if retriever is None:
         from src.reranker import RerankingRetriever
@@ -49,7 +53,9 @@ def run(retriever=None):
             async_mode=False,
         ),
     ]
-    result = evaluate(test_cases=test_cases, metrics=metrics)
+    result = evaluate(test_cases=test_cases, metrics=metrics,
+        async_config=AsyncConfig(run_async=False)
+    )
     return summarize_by_metric(result)
 
 
