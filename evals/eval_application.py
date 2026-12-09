@@ -11,10 +11,7 @@ from deepeval.metrics.g_eval import Rubric
 from src.rag_pipeline import RagPipeline
 from evals.harness import load_goldens, summarize_by_metric, print_summary
 
-load_dotenv(
-        async_config=AsyncConfig(run_async=False),
-        async_mode=False
-    )
+load_dotenv()
 from evals.Judge import judge_llm
 
 GOLDEN_PATH = "goldens/correctness_goldens.json"
