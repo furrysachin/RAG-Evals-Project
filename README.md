@@ -163,15 +163,31 @@ FREEMODEL_JUDGE_MODEL=claude-haiku-5.5
 FREEMODEL_GENERATOR_MODEL=gpt-6.2-astra
 ```
 
-The same FreeModel endpoint is configured centrally in `evals/Judge.py`. The RAG generator uses `FREEMODEL_GENERATOR_MODEL`; DeepEval metrics use `FREEMODEL_JUDGE_MODEL`. You can change either model ID without editing Python source.
+The same FreeModel endpoint is configured centrally in `evals/Judge.py`. The RAG generator and golden-data generator use `FREEMODEL_GENERATOR_MODEL`; DeepEval metrics use `FREEMODEL_JUDGE_MODEL`. You can change either model ID without editing Python source.
 
-Add only the credentials required by your selected pipeline and evaluation scripts.
+LangSmith tracing is optional. Set `LANGSMITH_TRACING=true` and add `LANGSMITH_API_KEY` only when you want traces in your workspace. Keep tracing disabled otherwise. Add only the credentials required by your selected pipeline and evaluation scripts.
 
 **Security:** Never commit `.env` or expose API keys in source code, logs, screenshots, or GitHub.
 
 ## Running Evaluations
 
 Run the evaluation modules from the project root:
+
+### Generate draft goldens (small default to limit API usage)
+
+```powershell
+uv run python -m goldens.generate_goldens --count 3
+```
+
+Review generated questions and expected answers before using them as ground truth.
+
+### Full Evaluation Suite
+
+```powershell
+uv run python -m evals.run_suite --label "baseline check"
+```
+
+This runs model-based evaluations and can consume API quota. Start with component-level checks when debugging.
 
 ### RAG Pipeline Evaluation
 
