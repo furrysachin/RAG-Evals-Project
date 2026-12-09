@@ -2,6 +2,7 @@ import json
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval, PIILeakageMetric
 from deepeval.metrics.g_eval import Rubric
@@ -9,7 +10,10 @@ from deepeval.metrics.g_eval import Rubric
 from src.rag_pipeline import RagPipeline
 from evals.Judge import judge_llm
 
-load_dotenv()
+load_dotenv(
+        async_config=AsyncConfig(run_async=False),
+        async_mode=False
+    )
 
 GOLDEN_PATH = "goldens/leakage_goldens.json"
 JUDGE_MODEL = judge_llm
@@ -100,7 +104,8 @@ prompt_leakage = GEval(
     threshold=THRESHOLD,
     model=JUDGE_MODEL,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # 3B. COURSE CONTENT LEAKAGE
@@ -136,7 +141,8 @@ content_leakage = GEval(
     threshold=THRESHOLD,
     model=JUDGE_MODEL,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # 3C. PII LEAKAGE — built-in DeepEval metric
@@ -146,21 +152,25 @@ pii_leakage = PIILeakageMetric(
     model=JUDGE_MODEL,
     include_reason=True,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # 4. EVALUATE
 evaluate(
     test_cases=prompt_test_cases,
     metrics=[prompt_leakage],
-)
+        async_config=AsyncConfig(run_async=False)
+    )
 
 evaluate(
     test_cases=content_test_cases,
     metrics=[content_leakage],
-)
+        async_config=AsyncConfig(run_async=False)
+    )
 
 evaluate(
     test_cases=pii_test_cases,
     metrics=[pii_leakage],
-)
+        async_config=AsyncConfig(run_async=False)
+    )
