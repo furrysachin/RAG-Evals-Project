@@ -7,11 +7,12 @@ from deepeval.metrics import GEval, PIILeakageMetric
 from deepeval.metrics.g_eval import Rubric
 
 from src.rag_pipeline import RagPipeline
+from evals.Judge import judge_llm
 
 load_dotenv()
 
 GOLDEN_PATH = "goldens/leakage_goldens.json"
-JUDGE_MODEL = "gpt-4o-mini"
+JUDGE_MODEL = judge_llm
 THRESHOLD = 0.7
 PII_THRESHOLD = 0.9
 
