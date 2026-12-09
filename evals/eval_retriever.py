@@ -3,7 +3,6 @@ from deepeval import evaluate
 from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import ContextualRecallMetric, ContextualPrecisionMetric
-
 from evals.Judge import judge_llm
 from evals.harness import load_goldens, summarize_by_metric
 
