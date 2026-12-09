@@ -1,0 +1,122 @@
+[
+  {
+    "id": "g001",
+    "query": "Which factors (app type, latency, cost, context needs, deployment constraints) must I assess?",
+    "ideal_answer": "To choose the right LLM you should first clarify these five factors:\n\n1. **Application type** – What kind of task or product you’re building.  \n2. **Latency requirements** – How fast the model must respond in production.  \n3. **Cost budget** – How much you can spend on inference (compute, API fees, etc.).  \n4. **Contextual needs** – The amount and specificity of domain knowledge the model must handle.  \n5. **Deployment constraints** – Whether you can use publicly hosted models or need an on‑premise/open‑source solution.  \n\nHaving clear answers to these prevents bias toward the top‑ranked model and guides you to the most suitable option.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g002",
+    "query": "Which capability must be selected first when designing an LLM evaluation?",
+    "ideal_answer": "The first step is to decide **which capability you want to test** (e.g., reasoning, coding, safety, instruction‑following, etc.).",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g003",
+    "query": "If a fresh, hype‑driven certification appears, how would you extract industry mentor insights before enrolling?",
+    "ideal_answer": "To get useful mentor insight before you sign up for a hype‑driven certification, treat the mentor as a source of real‑world experience rather than a teacher:\n\n1. **Ask for concrete use‑cases** – “What projects have you actually used this technology on?”  \n2. **Probe the ROI** – “How has the certification (or the underlying skill) impacted your work or career?”  \n3. **Request a skill audit** – “Which parts of the curriculum map to the problems you solve daily?”  \n4. **Seek alternatives** – “If you had to learn this today, would you still choose this cert, or is there a better way?”  \n5. **Get a sample task** – “Can you give me a short, realistic exercise that reflects what the cert teaches?”\n\nBy extracting these practical insights you can decide whether the certification’s hype translates into real value, rather than relying on the credential itself.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g004",
+    "query": "Expose aggregation bias in MMLU; propose per‑subject granularity metrics.",
+    "ideal_answer": "**Aggregation bias in MMLU**  \nWhen the benchmark reports a single “average %” it hides large inter‑subject differences. A model can score high on physics but near‑random on economics, yet the overall number (e.g., 92 %) suggests uniformly strong performance. This “aggregation bias” lets providers cherry‑pick the metric that looks best while obscuring weaknesses.\n\n**Per‑subject granularity metrics to expose the bias**\n\n| Metric | What it shows | Why it matters |\n|--------|---------------|----------------|\n| **Subject‑level accuracy** (raw % for each of the 57 subjects) | Exact performance per domain | Directly reveals strong/weak subjects |\n| **Macro‑average** (mean of subject accuracies) | Treats each subject equally | Prevents large subjects from dominating the score |\n| **Micro‑average** (overall correct answers / total questions) | Weighted by question count | Useful for comparison with other benchmarks |\n| **Standard deviation / variance across subjects** | Dispersion of performance | High variance = strong aggregation bias |\n| **Subject‑level confidence intervals** (e.g., 95 % CI) | Statistical reliability per subject | Highlights noisy or under‑sampled subjects |\n| **Harmonic mean of subject scores** | Penalizes low‑performing subjects more than the arithmetic mean | Encourages balanced competence |\n| **Subject‑balance score** (e.g., 1 – CV where CV = σ/μ) | Single number summarizing uniformity | Low balance = high bias |\n\n**Implementation tip** – publish a table or heat‑map of the 57 subject accuracies alongside the aggregate number, and include the variance‑based “balance” score. This makes it impossible to claim a high overall figure without showing where the model actually fails.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g005",
+    "query": "What steps (e.g., UPS) can mitigate power cuts & internet drops to ensure class start?",
+    "ideal_answer": "To keep classes running smoothly despite power cuts and internet drops, you can:\n\n1. **Install a UPS (Uninterruptible Power Supply)** – Connect both your computer and Wi‑Fi router/modem to it so they stay on during outages.  \n2. **Use a backup internet source** – Keep a mobile hotspot or a secondary broadband line ready to switch over instantly.  \n3. **Enable automatic reconnection** – Configure Zoom (or your meeting platform) to auto‑rejoin if the connection drops.  \n4. **Schedule regular UPS testing** – Verify the battery is charged and can sustain the required runtime.  \n\nThese steps will help ensure the class can start on time even when the office experiences power or internet interruptions.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g006",
+    "query": "Investigate GROK's low‑latency inference mechanisms versus K3's processing pipeline.",
+    "ideal_answer": "GROK’s inference pipeline is noticeably lower‑latency than K3’s. In the activity described, GROK “is clearly faster than K3,” “is getting faster,” and has solved questions (e.g., the second question in the golden dataset) without any errors so far. By contrast, K3 showed slower processing and did not achieve the same success on those same items. The evidence suggests GROK’s architecture or optimization yields quicker, more reliable responses, whereas K3’s pipeline lags in speed and accuracy.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g007",
+    "query": "How does the LLM leaderboard reveal saturation via score clustering, and what range indicates it?",
+    "ideal_answer": "The leaderboard shows saturation when many of the top models’ scores bunch together—i.e., they “cluster” around the same value. In the cited benchmark, the top‑10 LLMs all score between **92 and 94**, and that tight 92‑94 range signals the benchmark is saturating.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g008",
+    "query": "Compare design guidance and evaluation criteria for building a simple Rack chart bot.",
+    "ideal_answer": "**Design Guidance vs. Evaluation Criteria for a Simple Rack Chart Bot**\n\n| Aspect | Design Guidance (what to do) | Evaluation Criteria (how to judge) |\n|--------|------------------------------|------------------------------------|\n| **Scope** | Keep the bot minimal – only the core chart‑generation endpoint. | Does the app implement just the required endpoint without unnecessary features? |\n| **Architecture** | Use plain Rack middleware; avoid heavy frameworks. | Is the code a single, well‑structured Rack app (e.g., `config.ru`) with clear separation of concerns? |\n| **Dependencies** | Limit external gems to what’s essential (e.g., a chart library). | Are dependencies few, up‑to‑date, and listed in `Gemfile`? |\n| **API Design** | Define a simple HTTP interface (e.g., `GET /chart?data=...`). | Does the API respond correctly to the defined request format and return proper HTTP status codes? |\n| **Error Handling** | Gracefully handle missing/invalid parameters; return 4xx errors. | Are error cases covered and do responses include helpful messages? |\n| **Testing** | Write a few Rack::Test specs covering happy‑path and edge cases. | Is test coverage sufficient to verify functionality and edge conditions? |\n| **Performance** | Keep processing lightweight; generate charts synchronously. | Does the bot respond within an acceptable latency (e.g., < 200 ms for typical data)? |\n| **Documentation** | Provide a short README with setup, run, and usage instructions. | Is the documentation clear enough for a reviewer to spin up and test the bot quickly? |\n| **Evaluation Simplicity** | Design the app so its behavior can be inspected with curl or a browser. | Can the evaluator verify the bot’s output without complex tooling? |\n\n**Bottom line:** Design the Rack chart bot to be as simple and self‑contained as possible; then evaluate it on clarity, correctness, minimalism, and ease of testing. This alignment ensures the evaluation focuses on the fundamentals of a Rack application rather than on extraneous features.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g009",
+    "query": "What does the acronym GPQA stand for in the benchmark context?",
+    "ideal_answer": "GPQA stands for **Google Proof Question and Answers**.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g010",
+    "query": "Compare issues still possible in RAG apps despite successful retriever, generator, and pipeline evals.",
+    "ideal_answer": "Even if the three evals – retriever‑only, generator‑only, and their combined pipeline – all pass, a RAG system can still misbehave. The remaining risk areas are:\n\n| Potential problem | Why it can slip past the three evals |\n|-------------------|--------------------------------------|\n| **Data‑quality / indexing errors** | The retriever may return the “right” document IDs, but the underlying corpus could contain outdated, noisy, or incomplete passages that cause wrong answers. |\n| **Hallucinations in the generator** | Generator‑only evals usually test fluency or relevance on a limited set; the model can still fabricate facts when the retrieved context is ambiguous. |\n| **Prompt / augmentation bugs** | The augmentation step (the part of the generator that formats the retrieved text) may mishandle edge‑case formatting, truncation, or token limits, leading to dropped information. |\n| **Latency / scaling issues** | Performance evals often run on small test sets; under real‑world load the system may time‑out or return partial results. |\n| **Distribution shift** | User queries in production may differ from the evaluation set, exposing gaps the three evals didn’t cover. |\n| **Integration / UI errors** | The surrounding application (API routing, caching, authentication) is outside the RAG pipeline evals and can introduce failures. |\n| **Metric blind spots** | Standard metrics (e.g., recall@k, BLEU, ROUGE) don’t capture factual correctness or user satisfaction, so a “good” score doesn’t guarantee a correct answer. |\n\n**Bottom line:** Passing the three component evals is necessary but not sufficient. You still need to test data integrity, generation fidelity, prompt handling, performance, real‑world query distribution, and the surrounding integration to be confident the RAG app will work reliably.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g011",
+    "query": "Which free YouTube resources and 8‑10‑hr plan teach async/await concepts without deep code?",
+    "ideal_answer": "You can use the free YouTube videos already mentioned in the course:\n\n* **Kori Shafur’s async/await tutorial** – a solid, concept‑focused walkthrough (watch it a couple of times to let the ideas settle).  \n* Other “good YouTube channels” referenced in the material (the exact channel names aren’t listed, but they’re included in the course’s resource list).\n\n**8‑10‑hour study plan (concept‑only, no deep coding):**\n\n1. **Hour 1‑2:** Watch Kori Shafur’s video (or the first video from the recommended channel) to get the high‑level idea of what async/await does.  \n2. **Hour 3‑4:** Watch the second video that explains when you *need* async (use‑case scenarios, I/O‑bound tasks).  \n3. **Hour 5‑6:** Review any short “quick‑explain” clips from the other recommended channels that reinforce the same concepts.  \n4. **Hour 7‑8:** Summarize the key points in your own words (e.g., “async lets a function pause without blocking, await resumes when the result is ready”).  \n5. **Hour 9‑10 (optional):** Re‑watch any sections that felt unclear and answer the “any other question?” prompts in the course to test your understanding.\n\nThe goal is to **understand the basic concept and when to use async/await**, not to dive into the code implementation. All of these resources are free on YouTube and fit within the 8‑10‑hour timeframe.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g012",
+    "query": "Why is logging the critical step in online chatbot eval, and what does it record?",
+    "ideal_answer": "Logging is the critical first step because without a record of what users actually say to the live bot, there’s nothing to evaluate later—lost data means no evaluation. It captures **all ongoing interactions**, i.e., every conversation that occurs while the chatbot is in production.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g013",
+    "query": "Imagine the LLM receives a schema and question; what exact output should it return?",
+    "ideal_answer": "The LLM should output **only a single SQL query** (using SQLite syntax) that answers the given question—no additional text, explanations, or formatting.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g014",
+    "query": "What is the Ask Crick Info feature that lets fans submit live cricket queries during matches?",
+    "ideal_answer": "The **Ask Crick Info** feature is a tool on the Crick Info website that lets any cricket fan submit live questions about a match. During a game, fans can type in any cricket‑related query, and the system (backed by analysts and a database) provides an answer in real time. It was created to replace the limited, commentator‑only questioning system and handle the huge volume of queries in high‑profile matches like India vs Pakistan.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g015",
+    "query": "What risks arise from deploying LLM‑based software without conducting offline evaluation?",
+    "ideal_answer": "Deploying an LLM‑based system without first running an offline evaluation exposes you to several serious risks:\n\n- **Unpredictable behavior** – the model may generate incorrect, nonsensical, or harmful outputs that you haven’t seen in testing.  \n- **Safety and compliance failures** – hidden biases, privacy leaks, or regulatory violations can appear only after real‑world use.  \n- **Security vulnerabilities** – adversarial prompts or prompt injection attacks may be exploitable when the model is live.  \n- **Performance issues** – latency, resource consumption, or scaling problems remain unknown until production traffic hits.  \n- **Reputational and financial damage** – faulty responses can erode user trust, lead to costly rollbacks, or cause legal liability (as illustrated by the Air Canada and Chart GPT case studies).  \n\nIn short, without offline evaluation you cannot reliably predict how the LLM will behave in production, making deployment risky and potentially harmful.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g016",
+    "query": "How does preventing hallucination, lies, cheating, disallowed info, and tone ensure LLM alignment?",
+    "ideal_answer": "Preventing hallucinations, lies, cheating, disallowed information, and inappropriate tone directly enforces the definition of alignment given in the context: “aligning your LLM models with human values.” By eliminating false or harmful outputs, the model’s answers become reliable, truthful, and consistent with what humans consider acceptable behavior. This removes the propagation of misconceptions that the model may have learned from training data, ensuring the LLM does not act against human values and therefore remains aligned.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g017",
+    "query": "List 10e,20m,20h SQL Qs (joins, subqs, win funcs), 5 each, ≤20w.",
+    "ideal_answer": "**Easy (≤10 words each – 10 questions)**  \n*Joins*  \n1. List customers with their orders using an INNER JOIN.  \n2. Show all products, even those without sales, with a LEFT JOIN.  \n\n*Subqueries*  \n3. Find employees whose salary is above the department average.  \n4. Retrieve orders placed in the latest month using a sub‑query.  \n\n*Window Functions*  \n5. Rank products by total sales using ROW_NUMBER().  \n6. Show running total of sales per day with SUM() OVER.  \n\n*Mixed*  \n7. List orders with customer name and total amount (JOIN + GROUP BY).  \n8. Get departments where any employee earned > $100k (EXISTS).  \n9. Show each order’s rank within its customer (PARTITION BY).  \n10. Return the first 3 employees per department ordered by hire date (ROW_NUMBER).  \n\n---\n\n**Medium (≈15 words each – 20 questions)**  \n\n*Joins*  \n1. Find customers who bought every product category (FULL OUTER JOIN + GROUP BY).  \n2. List suppliers that do not supply any product (LEFT JOIN + NULL filter).  \n3. Show orders with both product and shipping details (INNER JOIN + multiple tables).  \n4. Retrieve employees with managers in the same department (SELF JOIN).  \n5. Identify products sold together in the same order (JOIN + HAVING COUNT > 1).  \n\n*Subqueries*  \n6. Get employees whose salary is in the top 10 percent (correlated sub‑query).  \n7. List orders where the total exceeds the average order total (sub‑query).  \n8. Find customers who have never placed an order (NOT EXISTS).  \n9. Show departments where the maximum salary is below the company average (sub‑query).  \n10. Retrieve products whose price is higher than the average price of their category.  \n\n*Window Functions*  \n11. Compute each salesperson’s cumulative sales month‑to‑date (SUM OVER PARTITION BY).  \n12. Assign a dense rank to products by revenue within each category.  \n13. Show the previous order amount for each customer (LAG OVER).  \n14. Calculate the moving average of daily sales over a 7‑day window.  \n15. List the top 3 selling products per region (ROW_NUMBER PARTITION BY).  \n\n*Mixed*  \n16. List orders with the customer’s total order count (JOIN + WINDOW).  \n17. Find employees whose tenure is longer than the department average (JOIN + AVG).  \n18. Show products that are in the top 5 by sales and have no returns (JOIN + WINDOW).  \n19. Retrieve customers whose latest order is older than 6 months (MAX OVER).  \n20. Identify orders where the discount is above the average discount for that product (SUB + WINDOW).  \n\n---\n\n**Hard (≈18 words each – 20 questions)**  \n\n*Joins*  \n1. Find pairs of customers who bought exactly the same set of products (SELF JOIN + EXCEPT).  \n2. List orders where the shipping address differs from the billing address, joining multiple address tables.  \n3. Retrieve employees whose manager reports to the same director (three‑level self‑join).  \n4. Identify products that were never sold together with any other product in the same order (FULL OUTER JOIN + NULL).  \n5. Show sales reps whose total sales exceed the combined sales of all reps in the same region (JOIN + GROUP BY).  \n\n*Subqueries*  \n6. Get customers whose total spend is in the top 5 percent of all customers (nested sub‑queries).  \n7. List orders where the order total is greater than the median order total of that month (sub‑query + PERCENTILE).  \n8. Find employees whose salary is greater than the average salary of all employees hired before them (correlated sub‑query).  \n9. Retrieve products whose price is a local maximum within a sliding price window of ± 5 units (sub‑query).  \n10. Show departments where the variance of salaries exceeds a threshold (sub‑query + VARIANCE).  \n\n*Window Functions*  \n11. Compute each employee’s rank by salary within their manager’s team, handling ties with RANK().  \n12. Calculate the cumulative sales difference between each month and the same month last year (LAG OVER 12 MONTHS).  \n13. Determine the percentile rank of each order amount within its customer’s order history (PERCENT_RANK).  \n14. Show the running total of sales per product, resetting when the product category changes (SUM OVER PARTITION BY category).  \n15. Identify the first and last order dates per customer using FIRST_VALUE and LAST_VALUE.  \n\n*Mixed*  \n16. List customers whose average order value is higher than the average of all customers in the same city (JOIN + WINDOW).  \n17. Find orders where the discount applied is greater than the average discount for that product category in the previous quarter (LAG OVER PARTITION).  \n18. Retrieve employees whose performance score improves month‑over‑month for at least three consecutive months (WINDOW + CASE).  \n19. Show products that have a sales increase of more than 20 % compared to the same period last year (JOIN + WINDOW + LAG).  \n20. Identify regions where the top‑5 salespeople together contribute over 50 % of total regional sales (WINDOW + SUM OVER TOP N).  ",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g018",
+    "query": "In the programmatic eval pipeline, how does the retriever fetch data from the vector DB?",
+    "ideal_answer": "In the programmatic eval pipeline, the retriever is triggered as soon as a question arrives. It queries the vector database with the question’s embedding (or other similarity metric) and pulls the most relevant vectors/documents back for downstream processing.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g019",
+    "query": "Name the first topic and total number of topics covered in the LLME VALS session.",
+    "ideal_answer": "The first topic was **“Why do we need LLME VALS?”** and the session covered **three topics in total**.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g020",
+    "query": "Identify the two evaluation topics emphasized for study, linking their described importance.",
+    "ideal_answer": "The two evaluation topics are **(1) “rack” evaluation** – highlighted as essential because most professional chatbots will incorporate rack functionality, and **(2) “agents” application evaluation** – emphasized as equally important for building advanced chatbot agents.",
+    "source": "TODO-verify"
+  }
+]

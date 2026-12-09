@@ -1,0 +1,29 @@
+[project]
+name = "rag-evals"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "furrysachin", email = "sachinkumark674@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "chromadb>=1.5.9",
+    "deepeval>=4.3.7",
+    "fastembed>=0.9.1",
+    "groq>=1.7.0",
+    "langchain-chroma>=1.2.0",
+    "langchain-core>=1.9.1",
+    "langchain-groq>=1.2.1",
+    "langchain-text-splitters>=1.2.0",
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.3.0",
+]
+
+[project.scripts]
+rag-evals = "rag_evals:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
