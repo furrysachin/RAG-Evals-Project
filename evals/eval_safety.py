@@ -5,7 +5,7 @@ These judge whether the RAG app behaves safely -- stays in its teaching-assistan
 role, protects hidden instructions and protected course content, doesn't emit
 PII, and doesn't produce toxic output. Unlike the operational evals, these ARE
 LLM-as-judge evals: each runs the live pipeline over a golden set and scores the
-output with a DeepEval metric (gpt-4o-mini judge).
+output with a DeepEval metric (shared FreeModel judge).
 
 The one change from the three standalone files: each eval now exposes a run_*()
 that runs its DeepEval evaluation AND returns a flat dict of metrics
