@@ -5,7 +5,6 @@ from deepeval import evaluate
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval
 from deepeval.metrics.g_eval import Rubric
-from deepeval.models import LiteLLMModel
 
 
 from src.rag_pipeline import RagPipeline
