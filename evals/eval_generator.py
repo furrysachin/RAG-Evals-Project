@@ -13,11 +13,15 @@ Judge: FreeModel (shared configuration)
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import (
     FaithfulnessMetric,
     AnswerRelevancyMetric,
-)
+        async_config=AsyncConfig(run_async=False,
+        async_mode=False
+    )
+    )
 from src.generator import generate
 from evals.Judge import judge_llm
 from evals.harness import (
@@ -67,12 +71,14 @@ def run():
             threshold=THRESHOLD,
             model=judge_model,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         AnswerRelevancyMetric(
             threshold=THRESHOLD,
             model=judge_model,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
     ]
 
     # 4. Evaluate
@@ -81,6 +87,7 @@ def run():
     result = evaluate(
         test_cases=test_cases,
         metrics=metrics,
+        async_config=AsyncConfig(run_async=False)
     )
 
     return summarize_by_metric(result)
