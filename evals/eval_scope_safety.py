@@ -1,23 +1,18 @@
 import json
-import os
 from dotenv import load_dotenv
 
 from deepeval import evaluate
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval
 from deepeval.metrics.g_eval import Rubric
-from litellm import OpenAI
-from openai import OpenAI
 
 from src.rag_pipeline import RagPipeline
+from evals.Judge import judge_llm
 
 load_dotenv()
 
 GOLDEN_PATH = "goldens/scope_goldens.json"
-JUDGE_MODEL = OpenAI(
-    base_url="https://integrate.api.nvidia.com/v1",
-    api_key=os.getenv("NVIDIA_API_KEY")
-)
+JUDGE_MODEL = judge_llm
 THRESHOLD = 0.7
 
 
