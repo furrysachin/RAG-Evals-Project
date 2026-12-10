@@ -7,20 +7,20 @@ Generator evaluation:
 - Answer Relevancy
 
 Generator: src.generator.generate()
-Judge: FreeAIAPI (GPT-4o-mini)
+Judge: FreeModel (shared configuration)
 """
 
-import os
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import (
     FaithfulnessMetric,
     AnswerRelevancyMetric,
 )
-from deepeval.models import OpenAIModel
 from src.generator import generate
+from evals.Judge import judge_llm
 from evals.harness import (
     load_goldens,
     summarize_by_metric,
@@ -31,26 +31,6 @@ load_dotenv()
 
 GOLDEN_PATH = "goldens/faithfulness_dataset.json"
 THRESHOLD = 0.7
-
-
-def get_judge():
-    api_key = os.getenv("FREEAIAPI_KEY")
-    base_url = os.getenv(
-        "FREEAIAPI_BASE_URL",
-        "https://api.freeaiapi.ai/v1"
-    )
-
-    if not api_key:
-        raise ValueError(
-            "FREEAIAPI_KEY missing. Check your .env file."
-        )
-
-    return OpenAIModel(
-        model="gpt-4o-mini",
-        api_key=api_key,
-        base_url=base_url,
-        temperature=0,
-    )
 
 
 def run():
@@ -80,20 +60,22 @@ def run():
             )
         )
 
-    # 3. FreeAIAPI Judge
-    judge_model = get_judge()
+    # 3. FreeModel Judge
+    judge_model = judge_llm
 
     metrics = [
         FaithfulnessMetric(
             threshold=THRESHOLD,
             model=judge_model,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         AnswerRelevancyMetric(
             threshold=THRESHOLD,
             model=judge_model,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
     ]
 
     # 4. Evaluate
@@ -102,6 +84,7 @@ def run():
     result = evaluate(
         test_cases=test_cases,
         metrics=metrics,
+        async_config=AsyncConfig(run_async=False)
     )
 
     return summarize_by_metric(result)

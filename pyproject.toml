@@ -1,7 +1,7 @@
 [project]
 name = "rag-evals"
 version = "0.1.0"
-description = "Add your description here"
+description = "Evaluation suite for retrieval-augmented generation systems"
 readme = "README.md"
 authors = [
     { name = "furrysachin", email = "sachinkumark674@gmail.com" }
@@ -11,10 +11,13 @@ dependencies = [
     "chromadb>=1.5.9",
     "deepeval>=4.3.7",
     "fastembed>=0.9.1",
-    "groq>=1.7.0",
     "langchain-chroma>=1.2.0",
     "langchain-core>=1.9.1",
-    "langchain-groq>=1.2.1",
+    "langchain-openai>=0.3.0",
+    "langsmith>=0.4.0",
+    "litellm>=1.80.0",
+    "portalocker[win32]>=3.2.0",
+    "streamlit>=1.40.0",
     "langchain-text-splitters>=1.2.0",
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
@@ -22,8 +25,11 @@ dependencies = [
 ]
 
 [project.scripts]
-rag-evals = "rag_evals:main"
+rag-evals = "evals.run_suite:main"
 
 [build-system]
 requires = ["uv_build>=0.12.19,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv]
+package = false

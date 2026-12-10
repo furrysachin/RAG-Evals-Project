@@ -7,8 +7,8 @@ Evaluate complete RAG pipeline using:
 - Faithfulness
 - Answer Relevancy
 
-Generator: Groq
-Judge: Coarena
+Generator: FreeModel
+Judge: FreeModel (shared configuration)
 """
 
 from dotenv import load_dotenv
@@ -34,7 +34,7 @@ load_dotenv()
 
 GOLDEN_PATH = "goldens/faithfulness_dataset.json"
 THRESHOLD = 0.7
-JUDGE_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+JUDGE_MODEL = judge_llm
 
 def run(rag):
 
@@ -72,17 +72,20 @@ def run(rag):
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         FaithfulnessMetric(
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
         AnswerRelevancyMetric(
             threshold=THRESHOLD,
             model=JUDGE_MODEL,
             include_reason=True,
-        ),
+        async_mode=False
+    ),
     ]
     # 4. Evaluate
     print("\nStarting DeepEval evaluation...")
@@ -91,7 +94,7 @@ def run(rag):
         test_cases=test_cases,
         metrics=metrics,
         async_config=AsyncConfig(
-            run_async=True,
+            run_async=False,
             throttle_value=1,
             max_concurrent=2,
         ),

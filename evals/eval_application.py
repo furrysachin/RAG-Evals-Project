@@ -1,27 +1,21 @@
 # eval_application.py
-from deepeval.models import LiteLLMModel
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval
 from deepeval.metrics.g_eval import Rubric
-from deepeval.models import LiteLLMModel
 
-import os
 
 from src.rag_pipeline import RagPipeline
 from evals.harness import load_goldens, summarize_by_metric, print_summary
 
 load_dotenv()
+from evals.Judge import judge_llm
 
 GOLDEN_PATH = "goldens/correctness_goldens.json"
-JUDGE_MODEL = LiteLLMModel(
-    model="openai/claude-haiku-5.5",
-    api_key=os.getenv("FREEMODEL_API_KEY"),
-    base_url="https://freemodel.in/v1",
-    temperature=0.0,
-)
+JUDGE_MODEL = judge_llm
 THRESHOLD = 0.7
 
 
@@ -63,6 +57,7 @@ def run(rag):
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
+        async_mode=False
     )
 
     # 3b. COMPLETENESS --- reference-based, judges COVERAGE (not correctness)
@@ -84,6 +79,7 @@ def run(rag):
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
+        async_mode=False
     )
 
     # 3c. STYLE --- reference-free, judges TONE only (note: no EXPECTED_OUTPUT)
@@ -107,10 +103,13 @@ def run(rag):
         threshold=THRESHOLD,
         model=JUDGE_MODEL,
         strict_mode=False,
+        async_mode=False
     )
 
     # 4. EVALUATE --- all three together
-    result = evaluate(test_cases=test_cases, metrics=[correctness, completeness, style])
+    result = evaluate(test_cases=test_cases, metrics=[correctness, completeness, style],
+        async_config=AsyncConfig(run_async=False)
+    )
     return summarize_by_metric(result)
 
 

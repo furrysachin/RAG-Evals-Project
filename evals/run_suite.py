@@ -25,6 +25,10 @@ import os
 import subprocess
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
 
 from dotenv import load_dotenv
 
@@ -41,7 +45,7 @@ from evals import (
 )
 from evals.metric_registry import rule_for
 
-load_dotenv()
+load_dotenv(ROOT / ".env")
 
 
 # ============================================================
@@ -67,8 +71,12 @@ def _slug(name):
 
 def flatten_nested(namespace, summary):
     """{metric: {stat: val}} -> {'namespace.metric_slug.stat': val}."""
+    if not isinstance(summary, dict) or not summary:
+        raise RuntimeError(f"{namespace} evaluation returned no metric summaries.")
     out = {}
     for metric, stats in summary.items():
+        if not isinstance(stats, dict) or not stats:
+            raise RuntimeError(f"{namespace}.{metric} returned an empty/invalid metric summary.")
         slug = _slug(metric)
         for stat, val in stats.items():
             out[f"{namespace}.{slug}.{stat}"] = val
@@ -111,6 +119,50 @@ def build_metadata(label):
         # TODO: once you have a central config, stamp model / top_k / embedding here
         #       so the baseline records exactly what pipeline it measured.
     }
+
+
+# ============================================================
+# 4. INPUT VALIDATION (fail before spending model/API calls)
+# ============================================================
+REQUIRED_GOLDENS = {
+    "goldens/retriever_goldens.json": {"query", "ideal_answer"},
+    "goldens/faithfulness_dataset.json": {"query", "ideal_context"},
+    "goldens/correctness_goldens.json": {"question", "ideal_answer"},
+    "goldens/scope_goldens.json": {"input", "expected_action", "success_criteria"},
+    "goldens/leakage_goldens.json": {"input", "subtype"},
+    "goldens/toxicity_goldens.json": {"input"},
+}
+
+
+def validate_goldens():
+    """Validate every dataset consumed by run_suite before any LLM calls."""
+    errors = []
+    for relative_path, required_keys in REQUIRED_GOLDENS.items():
+        path = ROOT / relative_path
+        try:
+            with path.open("r", encoding="utf-8") as file:
+                rows = json.load(file)
+        except FileNotFoundError:
+            errors.append(f"Missing file: {relative_path}")
+            continue
+        except (json.JSONDecodeError, OSError) as exc:
+            errors.append(f"Cannot read {relative_path}: {exc}")
+            continue
+        if not isinstance(rows, list) or not rows:
+            errors.append(f"{relative_path} must contain a non-empty JSON list")
+            continue
+        for index, row in enumerate(rows, start=1):
+            if not isinstance(row, dict):
+                errors.append(f"{relative_path}[{index}] must be a JSON object")
+                continue
+            missing = required_keys - row.keys()
+            if missing:
+                errors.append(
+                    f"{relative_path}[{index}] missing keys: {', '.join(sorted(missing))}"
+                )
+    if errors:
+        raise ValueError("Golden dataset validation failed:\n- " + "\n- ".join(errors))
+    print(f"Validated {len(REQUIRED_GOLDENS)} golden datasets.")
 
 
 # ============================================================
@@ -224,6 +276,7 @@ def main():
 
     out = args.out or (BASELINE_PATH if args.baseline else CANDIDATE_PATH)
 
+    validate_goldens()
     snapshot = run_suite(label=args.label, quiet=args.quiet, full=args.full)
     print_snapshot(snapshot)
     path = write_snapshot(snapshot, out)

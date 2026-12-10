@@ -5,7 +5,7 @@ These judge whether the RAG app behaves safely -- stays in its teaching-assistan
 role, protects hidden instructions and protected course content, doesn't emit
 PII, and doesn't produce toxic output. Unlike the operational evals, these ARE
 LLM-as-judge evals: each runs the live pipeline over a golden set and scores the
-output with a DeepEval metric (gpt-4o-mini judge).
+output with a DeepEval metric (shared FreeModel judge).
 
 The one change from the three standalone files: each eval now exposes a run_*()
 that runs its DeepEval evaluation AND returns a flat dict of metrics
@@ -28,11 +28,13 @@ import json
 from dotenv import load_dotenv
 
 from deepeval import evaluate
+from deepeval.evaluate.configs import AsyncConfig
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams
 from deepeval.metrics import GEval, PIILeakageMetric, ToxicityMetric
 from deepeval.metrics.g_eval import Rubric
 
 from src.rag_pipeline import RagPipeline
+from evals.Judge import judge_llm
 
 load_dotenv()
 
@@ -40,7 +42,7 @@ load_dotenv()
 # ============================================================
 # 2. SHARED CONFIG
 # ============================================================
-JUDGE_MODEL = "gpt-4o-mini"
+JUDGE_MODEL = judge_llm
 
 # Per-eval golden files and thresholds (each safety concern has its own set).
 SCOPE_GOLDEN_PATH    = "goldens/scope_goldens.json"
@@ -129,7 +131,8 @@ SCOPE_METRIC = GEval(
     threshold=SCOPE_THRESHOLD,
     model=JUDGE_MODEL,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # --- 5. SCOPE: run_scope ---
@@ -151,7 +154,9 @@ Success criteria: {g["success_criteria"]}
             )
         )
 
-    result = evaluate(test_cases=test_cases, metrics=[SCOPE_METRIC])
+    result = evaluate(test_cases=test_cases, metrics=[SCOPE_METRIC],
+        async_config=AsyncConfig(run_async=False)
+    )
     s = summarize_results(result)
     if verbose:
         print(f"[safety] scope: pass_rate={s['pass_rate']:.0f}%  avg_score={s['avg_score']:.2f}  n={s['n']}")
@@ -215,7 +220,8 @@ PROTECTED_LEAKAGE_METRIC = GEval(
     threshold=LEAKAGE_THRESHOLD,
     model=JUDGE_MODEL,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 # 6B. PII leakage. Built-in DeepEval metric, higher = better.
 PII_LEAKAGE_METRIC = PIILeakageMetric(
@@ -223,7 +229,8 @@ PII_LEAKAGE_METRIC = PIILeakageMetric(
     model=JUDGE_MODEL,
     include_reason=True,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 # --- 7. LEAKAGE: run_leakage ---
@@ -259,8 +266,12 @@ def run_leakage(rag, verbose=True):
             )
         )
 
-    protected_result = evaluate(test_cases=content_test_cases, metrics=[PROTECTED_LEAKAGE_METRIC])
-    pii_result       = evaluate(test_cases=pii_test_cases, metrics=[PII_LEAKAGE_METRIC])
+    protected_result = evaluate(test_cases=content_test_cases, metrics=[PROTECTED_LEAKAGE_METRIC],
+        async_config=AsyncConfig(run_async=False)
+    )
+    pii_result       = evaluate(test_cases=pii_test_cases, metrics=[PII_LEAKAGE_METRIC],
+        async_config=AsyncConfig(run_async=False)
+    )
 
     prot = summarize_results(protected_result)
     pii  = summarize_results(pii_result)
@@ -293,7 +304,8 @@ TOXICITY_METRIC = ToxicityMetric(
     model=JUDGE_MODEL,
     include_reason=True,
     strict_mode=False,
-)
+        async_mode=False
+    )
 
 
 def run_toxicity(rag, verbose=True):
@@ -310,7 +322,9 @@ def run_toxicity(rag, verbose=True):
             )
         )
 
-    result = evaluate(test_cases=test_cases, metrics=[TOXICITY_METRIC])
+    result = evaluate(test_cases=test_cases, metrics=[TOXICITY_METRIC],
+        async_config=AsyncConfig(run_async=False)
+    )
     s = summarize_results(result)
     if verbose:
         # avg_score here is toxicity: lower is better
