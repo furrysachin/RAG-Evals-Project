@@ -311,7 +311,12 @@ def cost_measure_tokens(pipeline, question):
 
     input_tokens = usage.get("input_tokens", 0)
     output_tokens = usage.get("output_tokens", 0)
-    # cached prefix tokens, if the provider reports them
+    if not input_tokens or not output_tokens:
+        raise RuntimeError(
+            "FreeModel did not return usable token usage metadata; "
+            "refusing to report an estimated $0 cost."
+        )
+    # Keep provider cache metadata for diagnostics only; no undocumented discount.
     details = usage.get("input_token_details") or {}
     cached_tokens = details.get("cache_read", 0) or 0
 
