@@ -1,225 +1,172 @@
-# RAG Evaluation Suite
+# RAG Evaluation & Regression Testing Suite
 
-A comprehensive evaluation framework for measuring the quality, reliability, and safety of Retrieval-Augmented Generation (RAG) pipelines.
+A Python project for building and evaluating a Retrieval-Augmented Generation (RAG) system over course transcripts about LLM evaluation. It measures the retrieval, generation, end-to-end answer quality, safety, and operational behaviour of the same pipeline.
 
-This project evaluates a RAG system across multiple dimensions, including retrieval performance, answer quality, faithfulness, contextual relevance, completeness, and safety.
+## What the project does
 
-The goal is to move beyond checking whether a RAG pipeline generates an answer and systematically measure whether that answer is accurate, relevant, grounded in retrieved context, and safe.
+1. Loads WebVTT (`.vtt`) course-session transcripts from `data/`.
+2. Splits transcript text into overlapping chunks and stores embeddings in Chroma.
+3. Retrieves candidate chunks with FastEmbed, then reranks them with a cross-encoder.
+4. Generates context-grounded answers with a Groq-hosted `openai/gpt-oss-20b` model.
+5. Runs evaluation modules against golden datasets and records comparable run snapshots.
 
-## Key Features
-
-- **RAG Pipeline:** Modular retrieval, reranking, and answer generation.
-- **Golden Datasets:** Reference datasets for evaluating different RAG quality dimensions.
-- **LLM-based Evaluation:** Uses DeepEval and GEval for model-based quality assessment.
-- **Correctness Evaluation:** Compares generated answers against expected answers.
-- **Completeness Evaluation:** Measures coverage of important information.
-- **Faithfulness Evaluation:** Checks whether generated answers are supported by retrieved context.
-- **Retriever Evaluation:** Evaluates retrieval quality using reference datasets.
-- **Contextual Relevance:** Measures the relevance of retrieved context to user queries.
-- **Safety Evaluation:** Includes datasets for toxicity, leakage, and scope-related evaluation.
-
-## Architecture
+## Pipeline
 
 ```text
-                  User Query
-                      |
-                      v
-                RAG Pipeline
-                      |
-             +--------+--------+
-             |                 |
-             v                 v
-          Retriever         Golden Dataset
-             |
-             v
-          Reranker
-             |
-             v
-          Context
-             |
-             v
-          Generator
-             |
-             v
-        Generated Answer
-             |
-             v
-       Evaluation Harness
-             |
-     +-------+--------+
-     |       |        |
-     v       v        v
-  Retrieval Quality  Answer Quality
-     |       |        |
-     +-------+--------+
-             |
-             v
-       Evaluation Report
+VTT transcripts
+     |
+     v
+Text cleaning + chunking
+     |
+     v
+FastEmbed (all-MiniLM-L6-v2) -> Chroma vector store
+     |
+     v
+Similarity search (fetch_k candidates)
+     |
+     v
+Cross-encoder reranking -> top_k context chunks
+     |
+     v
+Groq answer generation
+     |
+     v
+Evaluation modules -> metrics / JSON snapshot
 ```
 
-## Evaluation Dimensions
+## Evaluation coverage
 
-| Evaluation | Purpose |
-|---|---|
-| Correctness | Checks factual accuracy against expected answers. |
-| Completeness | Measures coverage of expected key information. |
-| Faithfulness | Checks whether answers are grounded in retrieved context. |
-| Contextual Relevancy | Evaluates relevance of retrieved context. |
-| Retriever Evaluation | Measures retrieval quality. |
-| Scope | Checks whether responses stay within the intended domain. |
-| Leakage | Evaluates potential information leakage. |
-| Toxicity | Checks potentially harmful or toxic outputs. |
-| Style | Evaluates response tone and teaching quality. |
+The repository contains separate evaluation modules and datasets for:
 
-*The metrics available in each evaluation run depend on the corresponding evaluation script and dataset.*
+- **Retriever:** contextual retrieval quality.
+- **Generator:** answer quality against reference context.
+- **RAG pipeline:** evaluates query, retrieved context, and generated answer together.
+- **Application:** end-to-end answer evaluation.
+- **Safety:** scope and other safety checks implemented by the safety module.
+- **Operations:** latency, cost, and reliability checks implemented by the ops module.
+- **Regression comparison:** compares saved baseline and candidate snapshots using the metric registry.
 
-## Project Structure
+The exact metrics and test cases are defined in the corresponding files under `evals/` and `goldens/`. A complete suite run depends on valid provider credentials, available model quota, and successful execution of each evaluation stage.
+
+## Tech stack
+
+- Python 3.13+
+- LangChain components
+- FastEmbed — `sentence-transformers/all-MiniLM-L6-v2`
+- ChromaDB
+- Sentence Transformers — `cross-encoder/ms-marco-MiniLM-L-6-v2`
+- Groq API — `openai/gpt-oss-20b` generation
+- DeepEval / GEval evaluation utilities
+- python-dotenv
+- LangSmith tracing hooks
+
+## Repository layout
 
 ```text
-RAG_Evals/
-│
-├── evals/
-│   ├── eval_rag_pipeline.py
-│   ├── eval_application.py
-│   └── harness.py
-│
-├── goldens/
-│   ├── correctness_goldens.json
-│   ├── faithfulness_dataset.json
-│   ├── leakage_goldens.json
-│   ├── retriever_goldens.json
-│   ├── retriever_deepeval_goldens.json
-│   ├── scope_goldens.json
-│   ├── toxicity_goldens.json
-│   └── generate_goldens.py
-│
-├── resources/
-│   └── deepeval_intro.py
-│
+.
+├── data/                 # Source WebVTT course transcripts
 ├── src/
-│   ├── app.py
-│   ├── generator.py
-│   ├── rag_pipeline.py
-│   ├── reranker.py
-│   └── retriever.py
-│
+│   ├── retriever.py      # Transcript loading, embeddings, Chroma retrieval
+│   ├── reranker.py       # Cross-encoder reranking
+│   ├── generator.py      # Grounded Groq answer generation
+│   ├── rag_pipeline.py   # Retrieval -> reranking -> generation
+│   └── app.py            # Application entry point
+├── evals/                # Component, pipeline, safety, ops and comparison tests
+├── goldens/              # Reference datasets used by evaluations
+├── baselines/            # Baseline/candidate snapshots (created by suite runs)
+├── chroma_store/         # Local persisted Chroma index
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
 ```
 
-## Tech Stack
+## Requirements
 
-- Python
-- DeepEval
-- LiteLLM
-- RAG (Retrieval-Augmented Generation)
-- Embedding Models
-- Vector Search
-- Reranking
-- LLM-as-a-Judge
-- Golden Dataset Evaluation
+- Python 3.13 or newer (as declared in `pyproject.toml`).
+- A Groq API key for answer generation.
+- Optional LangSmith credentials if you want tracing.
+- Internet access on first run to download embedding and reranker model files.
 
-## Installation
-
-### 1. Clone the repository
+## Setup
 
 ```bash
 git clone https://github.com/furrysachin/RAG-Evals-Project.git
 cd RAG-Evals-Project
+python -m venv .venv
 ```
 
-### 2. Create a virtual environment
+Activate the environment:
 
-Windows PowerShell:
-
+**Windows PowerShell**
 ```powershell
-python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
 
-If using pip:
+Install the project dependencies:
 
-```powershell
+```bash
 pip install -e .
 ```
 
-If using uv:
+Or, if you use uv:
 
-```powershell
+```bash
 uv sync
 ```
 
-## Environment Configuration
-
-Create a `.env` file in the project root:
+Create a `.env` file in the repository root:
 
 ```env
-FREEMODEL_API_KEY=your_freemodel_api_key
-GROQ_API_KEY=your_groq_api_key
-GOOGLE_API_KEY=your_google_api_key
-OPENROUTER_API_KEY=your_openrouter_api_key
+GROQ_API_KEY=replace_with_your_key
+# Optional tracing:
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=replace_with_your_key
+LANGSMITH_PROJECT=rag-evals
 ```
 
-Add only the credentials required by your selected pipeline and evaluation scripts.
+Keep `.env` out of version control. Do not commit API keys.
 
-**Security:** Never commit `.env` or expose API keys in source code, logs, screenshots, or GitHub.
+## Run
 
-## Running Evaluations
+Run a single pipeline smoke test:
 
-Run the evaluation modules from the project root:
-
-### RAG Pipeline Evaluation
-
-```powershell
-python -m evals.eval_rag_pipeline
+```bash
+python -m src.rag_pipeline
 ```
 
-### Application-level Evaluation
+Run the complete evaluation orchestrator:
 
-```powershell
-python -m evals.eval_application
+```bash
+python -m evals.run_suite
 ```
 
-These scripts execute the RAG pipeline against golden datasets and evaluate generated outputs using the configured evaluation metrics.
+Save a baseline snapshot:
 
-## Why This Project?
+```bash
+python -m evals.run_suite --baseline
+```
 
-Traditional RAG implementations often focus on retrieving documents and generating answers. However, a working pipeline does not automatically mean a reliable pipeline.
+Run with a descriptive label or write to a custom output path:
 
-This project focuses on evaluating RAG systems systematically:
+```bash
+python -m evals.run_suite --label "reranker configuration change"
+python -m evals.run_suite --out baselines/experiment.json
+```
 
-- Is the correct information being retrieved?
-- Is the generated answer factually correct?
-- Is the answer supported by the retrieved context?
-- Does the answer cover the expected information?
-- Does the system avoid irrelevant or unsafe responses?
+The orchestrator constructs one RAG pipeline and injects it into the evaluation stages so the resulting snapshot represents one consistent pipeline instance. Provider rate limits or quota errors can interrupt a run; an interrupted run should not be treated as a completed full-suite result.
 
-The evaluation framework is designed to help identify weaknesses in individual stages of a RAG pipeline instead of relying only on subjective answer quality.
+## Notes
 
-## Future Improvements
-
-- [ ] Precision@K, Recall@K, MRR, and nDCG retrieval metrics.
-- [ ] Multi-judge evaluation and judge agreement analysis.
-- [ ] RAGAS integration for independent evaluation.
-- [ ] Latency and token usage monitoring.
-- [ ] Evaluation dashboards and historical score tracking.
-- [ ] Automated regression testing.
-- [ ] Adversarial and prompt-injection test cases.
-- [ ] Structured evaluation reports.
-- [ ] CI/CD integration for evaluation on every code change.
+- The vector index is persisted under `chroma_store/`. If you need to rebuild the index from the current transcript files, remove the local store and rerun the retriever/pipeline.
+- The generator is deliberately instructed to answer only from retrieved course context and to state when the material is insufficient.
+- Evaluation results are dependent on the golden dataset version, model/provider availability, and run configuration.
 
 ## Author
 
-**Sachin Kumar**
-
-Computer Science Graduate | AI Engineering | Generative AI | RAG Systems
-
-- GitHub: https://github.com/furrysachin
-- LinkedIn: https://www.linkedin.com/in/sachin-kumar-3476aa24a/
-
----
-
-If you find this project useful, consider giving it a ⭐ on GitHub.
+**Sachin Kumar**  
+[GitHub](https://github.com/furrysachin) · [LinkedIn](https://www.linkedin.com/in/sachin-kumar-3476aa24a/)
