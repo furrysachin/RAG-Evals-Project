@@ -38,6 +38,7 @@ Per-eval notes, preserved:
 # 1. IMPORTS & ENV
 # ============================================================
 import math
+import os
 import time
 from dotenv import load_dotenv
 
@@ -189,6 +190,12 @@ def lat_benchmark(pipeline):
 
 def lat_summarize(samples):
     clean = [s for s in samples if not math.isnan(s)]
+    if not clean:
+        return {
+            "n": 0, "mean": float("nan"), "p50": float("nan"),
+            "p95": float("nan"), "p99": float("nan"),
+            "min": float("nan"), "max": float("nan"),
+        }
     return {
         "n": len(clean),
         "mean": sum(clean) / len(clean),
@@ -272,12 +279,17 @@ def run_latency(pipeline, verbose=True):
 # --- 7. COST: CONFIG ---
 COST_REPEATS = 3          # cost is stable, so fewer repeats needed than latency
 
-# Pricing: gpt-4o-mini, USD per 1M tokens (verified Aug 2026). Prices change --
-# keep them here as constants, never buried in code, and re-check the provider's
-# pricing page before trusting a budget.
-PRICE_INPUT_PER_1M        = 0.15    # cache-miss input
-PRICE_CACHED_INPUT_PER_1M = 0.075   # cached (repeated prefix) input -- half price
-PRICE_OUTPUT_PER_1M       = 0.60    # output (4x input -- long answers dominate)
+# FreeModel pricing is model/plan-specific and must not be guessed.
+# Set these from the model's current /v1/models pricing or your dashboard.
+# Values are USD per 1M tokens. If unset, cost is explicitly marked unavailable.
+PRICE_INPUT_PER_1M = (
+    float(os.environ["FREEMODEL_INPUT_USD_PER_1M"])
+    if os.getenv("FREEMODEL_INPUT_USD_PER_1M") else None
+)
+PRICE_OUTPUT_PER_1M = (
+    float(os.environ["FREEMODEL_OUTPUT_USD_PER_1M"])
+    if os.getenv("FREEMODEL_OUTPUT_USD_PER_1M") else None
+)
 
 # Business projection knobs (set these to YOUR reality).
 QUERIES_PER_DAY = 2000              # expected doubt-solver traffic
@@ -299,7 +311,12 @@ def cost_measure_tokens(pipeline, question):
 
     input_tokens = usage.get("input_tokens", 0)
     output_tokens = usage.get("output_tokens", 0)
-    # cached prefix tokens, if the provider reports them
+    if not input_tokens or not output_tokens:
+        raise RuntimeError(
+            "FreeModel did not return usable token usage metadata; "
+            "refusing to report an estimated $0 cost."
+        )
+    # Keep provider cache metadata for diagnostics only; no undocumented discount.
     details = usage.get("input_token_details") or {}
     cached_tokens = details.get("cache_read", 0) or 0
 
@@ -307,13 +324,19 @@ def cost_measure_tokens(pipeline, question):
 
 
 # cost = uncached_input @ full rate + cached_input @ cached rate + output @ output rate
-def cost_usd(input_tokens, output_tokens, cached_tokens):
-    uncached_input = max(input_tokens - cached_tokens, 0)
-    c_in     = uncached_input / 1_000_000 * PRICE_INPUT_PER_1M
-    c_cached = cached_tokens  / 1_000_000 * PRICE_CACHED_INPUT_PER_1M
-    c_out    = output_tokens  / 1_000_000 * PRICE_OUTPUT_PER_1M
-    return {"input": c_in, "cached": c_cached, "output": c_out,
-            "total": c_in + c_cached + c_out}
+def cost_usd(input_tokens, output_tokens, cached_tokens=0):
+    if PRICE_INPUT_PER_1M is None or PRICE_OUTPUT_PER_1M is None:
+        raise RuntimeError(
+            "FreeModel pricing is not configured. Set "
+            "FREEMODEL_INPUT_USD_PER_1M and FREEMODEL_OUTPUT_USD_PER_1M "
+            "from the current model pricing before running cost evaluation."
+        )
+    # Do not assume a cached-input discount unless the provider reports and
+    # documents a separate cached-input price. Count all prompt tokens at input rate.
+    c_in = input_tokens / 1_000_000 * PRICE_INPUT_PER_1M
+    c_out = output_tokens / 1_000_000 * PRICE_OUTPUT_PER_1M
+    return {"input": c_in, "cached": 0.0, "output": c_out,
+            "total": c_in + c_out}
 
 
 # --- 9. COST: BENCHMARK + REPORT ---
@@ -342,7 +365,7 @@ def cost_report(rows):
     out_share = 100 * avg_cost_out / avg_cost if avg_cost else 0
 
     print("\n" + "=" * 70)
-    print(f"COST  (gpt-4o-mini @ ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M in/out)")
+    print(f"COST  (FreeModel configured rates: ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M input/output)")
     print("=" * 70)
     print(f"samples                : {n}")
     print(f"avg input tokens       : {avg_in:8.0f}   ({avg_cached:.0f} cached)")
@@ -371,7 +394,16 @@ def cost_report(rows):
 
 
 def run_cost(pipeline, verbose=True):
-    """Measure cost; print the report and return a flat metrics dict."""
+    """Measure cost only when explicit, current FreeModel rates are configured."""
+    if PRICE_INPUT_PER_1M is None or PRICE_OUTPUT_PER_1M is None:
+        if verbose:
+            print(
+                "[cost] SKIPPED: set FREEMODEL_INPUT_USD_PER_1M and "
+                "FREEMODEL_OUTPUT_USD_PER_1M from the current model catalogue. "
+                "No GPT-4o-mini prices are applied to FreeModel."
+            )
+        return {"pricing_configured": False}
+
     rows = cost_benchmark(pipeline)
     if verbose:
         cost_report(rows)
