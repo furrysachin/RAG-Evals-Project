@@ -24,7 +24,7 @@ THRESHOLD = 0.7
 
 
 def _session_id(value):
-    match = re.search(r"(\\d+)", str(value or ""))
+    match = re.search(r"(\d+)", str(value or ""))
     return match.group(1) if match else None
 
 
