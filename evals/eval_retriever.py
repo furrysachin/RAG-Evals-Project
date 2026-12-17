@@ -51,8 +51,14 @@ def _rank_metric_values(rows, k):
     values = {"precision_at_k": [], "recall_at_k": [], "mrr_at_k": [], "ndcg_at_k": []}
     for docs, relevant in rows:
         ranked = [_session_id(doc.metadata.get("session")) for doc in docs[:k]]
-        hits = [session in relevant for session in ranked]
-        unique_hits = len({session for session, hit in zip(ranked, hits) if hit})
+        seen_relevant = set()
+        hits = []
+        for session in ranked:
+            hit = session in relevant and session not in seen_relevant
+            hits.append(hit)
+            if hit:
+                seen_relevant.add(session)
+        unique_hits = len(seen_relevant)
         values["precision_at_k"].append(sum(hits) / max(len(ranked), 1))
         values["recall_at_k"].append(unique_hits / max(len(relevant), 1))
         first = next((i + 1 for i, hit in enumerate(hits) if hit), None)
