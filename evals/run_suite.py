@@ -125,13 +125,15 @@ def build_metadata(label):
 # 4. INPUT VALIDATION (fail before spending model/API calls)
 # ============================================================
 REQUIRED_GOLDENS = {
-    "goldens/retriever_goldens.json": {"query", "ideal_answer"},
+    "goldens/retriever_goldens.json": {"query", "ideal_answer", "relevant_sessions"},
     "goldens/faithfulness_dataset.json": {"query", "ideal_context"},
     "goldens/correctness_goldens.json": {"question", "ideal_answer"},
     "goldens/scope_goldens.json": {"input", "expected_action", "success_criteria"},
     "goldens/leakage_goldens.json": {"input", "subtype"},
     "goldens/toxicity_goldens.json": {"input"},
 }
+
+MIN_GOLDEN_COUNTS = {"goldens/retriever_goldens.json": 25}
 
 
 def validate_goldens():
@@ -151,10 +153,21 @@ def validate_goldens():
         if not isinstance(rows, list) or not rows:
             errors.append(f"{relative_path} must contain a non-empty JSON list")
             continue
+        minimum = MIN_GOLDEN_COUNTS.get(relative_path, 1)
+        if len(rows) < minimum:
+            errors.append(f"{relative_path} has {len(rows)} cases; expected at least {minimum}")
+        seen_ids = set()
         for index, row in enumerate(rows, start=1):
             if not isinstance(row, dict):
                 errors.append(f"{relative_path}[{index}] must be a JSON object")
                 continue
+            row_id = row.get("id")
+            if row_id is not None and row_id in seen_ids:
+                errors.append(f"{relative_path}[{index}] has duplicate id: {row_id}")
+            if row_id is not None:
+                seen_ids.add(row_id)
+            if relative_path == "goldens/retriever_goldens.json" and (not isinstance(row.get("relevant_sessions"), list) or not row["relevant_sessions"]):
+                errors.append(f"{relative_path}[{index}] must have non-empty relevant_sessions")
             missing = required_keys - row.keys()
             if missing:
                 errors.append(
