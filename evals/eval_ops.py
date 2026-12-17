@@ -349,7 +349,7 @@ def cost_report(rows):
     n = len(rows)
     avg_in = col_avg(rows, "input")
     if not PRICING_CONFIGURED:
-        print("\\n" + "=" * 70)
+        print("\n" + "=" * 70)
         print(f"COST / TOKEN USAGE  (model: {GENERATOR_MODEL_ID})")
         print("=" * 70)
         print(f"samples                : {n}")
