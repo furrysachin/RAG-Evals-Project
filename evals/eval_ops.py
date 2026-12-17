@@ -38,11 +38,13 @@ Per-eval notes, preserved:
 # 1. IMPORTS & ENV
 # ============================================================
 import math
+import os
 import time
 from dotenv import load_dotenv
 
 from src.rag_pipeline import RagPipeline
 from src.generator import generate, generate_stream, prompt, llm
+from evals.Judge import GENERATOR_MODEL_ID
 
 load_dotenv()
 
@@ -272,19 +274,32 @@ def run_latency(pipeline, verbose=True):
 # --- 7. COST: CONFIG ---
 COST_REPEATS = 3          # cost is stable, so fewer repeats needed than latency
 
-# Pricing: gpt-4o-mini, USD per 1M tokens (verified Aug 2026). Prices change --
-# keep them here as constants, never buried in code, and re-check the provider's
-# pricing page before trusting a budget.
-PRICE_INPUT_PER_1M        = 0.15    # cache-miss input
-PRICE_CACHED_INPUT_PER_1M = 0.075   # cached (repeated prefix) input -- half price
-PRICE_OUTPUT_PER_1M       = 0.60    # output (4x input -- long answers dominate)
+# Pricing is provider/model-specific. Never apply another model's rates to the
+# configured FreeModel model. Set these values only from the active provider's
+# published pricing; otherwise token usage is reported and monetary cost is N/A.
+def _optional_rate(env_name):
+    raw = os.getenv(env_name, "").strip()
+    try:
+        value = float(raw)
+        return value if math.isfinite(value) and value >= 0 else None
+    except (TypeError, ValueError):
+        return None
 
-# Business projection knobs (set these to YOUR reality).
-QUERIES_PER_DAY = 2000              # expected doubt-solver traffic
-USD_TO_INR      = 88.0              # approximate; set to the current rate
 
-# Budget (the "SLO" for cost): the offline pass/fail line.
-COST_BUDGET_PER_QUERY_USD = 0.0015  # e.g. must stay under ~0.13 INR / query
+PRICE_INPUT_PER_1M = _optional_rate("GENERATOR_INPUT_PRICE_PER_1M_USD")
+PRICE_CACHED_INPUT_PER_1M = _optional_rate("GENERATOR_CACHED_INPUT_PRICE_PER_1M_USD")
+PRICE_OUTPUT_PER_1M = _optional_rate("GENERATOR_OUTPUT_PRICE_PER_1M_USD")
+PRICING_CONFIGURED = all(
+    value is not None
+    for value in (PRICE_INPUT_PER_1M, PRICE_CACHED_INPUT_PER_1M, PRICE_OUTPUT_PER_1M)
+)
+
+# Business projection knobs (override with environment variables).
+QUERIES_PER_DAY = int(os.getenv("EVAL_QUERIES_PER_DAY", "2000"))
+USD_TO_INR = float(os.getenv("EVAL_USD_TO_INR", "88"))
+
+# Cost budget is evaluated only when valid model-specific rates are configured.
+COST_BUDGET_PER_QUERY_USD = float(os.getenv("EVAL_COST_BUDGET_PER_QUERY_USD", "0.0015"))
 
 
 # --- 8. COST: TOKEN MEASUREMENT + COST MATH ---
@@ -308,10 +323,12 @@ def cost_measure_tokens(pipeline, question):
 
 # cost = uncached_input @ full rate + cached_input @ cached rate + output @ output rate
 def cost_usd(input_tokens, output_tokens, cached_tokens):
+    if not PRICING_CONFIGURED:
+        return {"input": None, "cached": None, "output": None, "total": None}
     uncached_input = max(input_tokens - cached_tokens, 0)
-    c_in     = uncached_input / 1_000_000 * PRICE_INPUT_PER_1M
-    c_cached = cached_tokens  / 1_000_000 * PRICE_CACHED_INPUT_PER_1M
-    c_out    = output_tokens  / 1_000_000 * PRICE_OUTPUT_PER_1M
+    c_in = uncached_input / 1_000_000 * PRICE_INPUT_PER_1M
+    c_cached = cached_tokens / 1_000_000 * PRICE_CACHED_INPUT_PER_1M
+    c_out = output_tokens / 1_000_000 * PRICE_OUTPUT_PER_1M
     return {"input": c_in, "cached": c_cached, "output": c_out,
             "total": c_in + c_cached + c_out}
 
@@ -330,7 +347,20 @@ def cost_benchmark(pipeline):
 
 def cost_report(rows):
     n = len(rows)
-    avg_in     = col_avg(rows, "input")
+    avg_in = col_avg(rows, "input")
+    if not PRICING_CONFIGURED:
+        print("\\n" + "=" * 70)
+        print(f"COST / TOKEN USAGE  (model: {GENERATOR_MODEL_ID})")
+        print("=" * 70)
+        print(f"samples                : {n}")
+        print(f"avg input tokens       : {avg_in:.0f}")
+        print(f"avg output tokens      : {col_avg(rows, 'output'):.0f}")
+        print("monetary cost          : N/A (model-specific rates not configured)")
+        print("Set GENERATOR_INPUT_PRICE_PER_1M_USD,")
+        print("GENERATOR_CACHED_INPUT_PRICE_PER_1M_USD and")
+        print("GENERATOR_OUTPUT_PRICE_PER_1M_USD to enable cost estimates.")
+        print("=" * 70)
+        return
     avg_out    = col_avg(rows, "output")
     avg_cached = col_avg(rows, "cached")
     avg_cost   = col_avg(rows, "cost_total")
@@ -342,7 +372,7 @@ def cost_report(rows):
     out_share = 100 * avg_cost_out / avg_cost if avg_cost else 0
 
     print("\n" + "=" * 70)
-    print(f"COST  (gpt-4o-mini @ ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M in/out)")
+    print(f"COST  ({GENERATOR_MODEL_ID} @ ${PRICE_INPUT_PER_1M}/${PRICE_OUTPUT_PER_1M} per 1M in/out)")
     print("=" * 70)
     print(f"samples                : {n}")
     print(f"avg input tokens       : {avg_in:8.0f}   ({avg_cached:.0f} cached)")
@@ -371,10 +401,23 @@ def cost_report(rows):
 
 
 def run_cost(pipeline, verbose=True):
-    """Measure cost; print the report and return a flat metrics dict."""
+    """Measure tokens; estimate money only when active-model rates are configured."""
     rows = cost_benchmark(pipeline)
     if verbose:
         cost_report(rows)
+
+    if not PRICING_CONFIGURED:
+        return {
+            "cost_per_query_usd": None,
+            "cost_per_query_inr": None,
+            "avg_input_tokens": col_avg(rows, "input"),
+            "avg_output_tokens": col_avg(rows, "output"),
+            "avg_cached_tokens": col_avg(rows, "cached"),
+            "output_cost_share_pct": None,
+            "monthly_usd": None,
+            "budget_pass": None,
+            "pricing_configured": False,
+        }
 
     avg_cost = col_avg(rows, "cost_total")
     avg_cost_out = col_avg(rows, "cost_output")
@@ -387,7 +430,7 @@ def run_cost(pipeline, verbose=True):
         "avg_cached_tokens": col_avg(rows, "cached"),
         "output_cost_share_pct": out_share,
         "monthly_usd": avg_cost * QUERIES_PER_DAY * 30,
-        "budget_pass": avg_cost <= COST_BUDGET_PER_QUERY_USD,
+        "budget_pass": avg_cost <= COST_BUDGET_PER_QUERY_USD,\n        "pricing_configured": True,
     }
 
 
