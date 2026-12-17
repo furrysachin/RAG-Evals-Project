@@ -352,7 +352,7 @@
   {
     "id": "g030",
     "query": "What is vibe testing, why is it subjective, and why is it insufficient for production readiness?",
-    "ideal_answer": "Testing an LLM application is not as straightforward as testing normal software. Traditional software testing checks whether deterministic logic gives the expected output—the same input always produces the same fixed output. LLM application testing is different because the behaviour is probabilistic rather than deterministic, so instead of checking for one fixed correct output, you have to check whether the output meets a definition of 'good'. That is why LLM evaluation needs a different, more involved approach than traditional software testing.",
+    "ideal_answer": "Vibe testing means casually trying an LLM application with a small handful of prompts and judging whether the answers feel correct. It is informal, subjective, and difficult to repeat because people may ask different questions each time. It can be useful for an early personal experiment, but it is not a systematic production-readiness test: a fixed golden dataset and repeatable evaluation metrics are needed to measure quality consistently.",
     "source": "Session 1",
     "relevant_sessions": [
       "1"
