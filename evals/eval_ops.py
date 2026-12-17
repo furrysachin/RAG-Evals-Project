@@ -430,7 +430,8 @@ def run_cost(pipeline, verbose=True):
         "avg_cached_tokens": col_avg(rows, "cached"),
         "output_cost_share_pct": out_share,
         "monthly_usd": avg_cost * QUERIES_PER_DAY * 30,
-        "budget_pass": avg_cost <= COST_BUDGET_PER_QUERY_USD,\n        "pricing_configured": True,
+        "budget_pass": avg_cost <= COST_BUDGET_PER_QUERY_USD,
+        "pricing_configured": True,
     }
 
 
